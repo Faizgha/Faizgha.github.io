@@ -158,6 +158,10 @@ a { color: inherit; }
   border-top: 10px solid var(--c);
 }
 .room[hidden] { display: none; }
+.room.is-entering { animation: room-in .5s cubic-bezier(.2,.7,.2,1); }
+@keyframes room-in { from { opacity: 0; transform: scale(.92); } }
+::view-transition-group(door-zoom) { animation-duration: .6s; animation-timing-function: cubic-bezier(.2,.7,.2,1); }
+::view-transition-old(door-zoom), ::view-transition-new(door-zoom) { height: 100%; object-fit: cover; }
 .room--orange { --c: var(--door-orange); }
 .room--navy { --c: var(--door-navy); }
 .room--ochre { --c: var(--door-ochre); }

@@ -1,5 +1,5 @@
 import { site } from "./data.js";
-import { escapeHtml, renderDoor, renderRoom, renderTimeline, readTheme, writeTheme } from "./lib.js";
+import { escapeHtml, renderDoor, renderRoom, renderTimeline, readTheme, writeTheme, doorFromHash } from "./lib.js";
 
 const $ = (sel) => document.querySelector(sel);
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -52,10 +52,105 @@ function initRoles() {
   }, 2500);
 }
 
+// ---------- Doors → rooms ----------
+let current = null; // { id, room, door, pushed }
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const backdrop = () => [$("#page"), $(".nav"), $(".footer")];
+const focusables = (el) => [...el.querySelectorAll("button, a[href], [tabindex]:not([tabindex='-1'])")];
+
+// Swap DOM state, morphing between door and room with the View Transitions API when available.
+async function transition(fromEl, toEl, update) {
+  if (reducedMotion()) return update();
+  if (document.startViewTransition) {
+    fromEl.style.viewTransitionName = "door-zoom";
+    const vt = document.startViewTransition(() => {
+      fromEl.style.viewTransitionName = "";
+      update();
+      toEl.style.viewTransitionName = "door-zoom";
+    });
+    vt.ready.catch(() => {}); // rejects harmlessly if a newer transition skips this one
+    await vt.finished.catch(() => {});
+    toEl.style.viewTransitionName = "";
+    return;
+  }
+  update();
+  toEl.classList.add("is-entering");
+  await wait(500);
+  toEl.classList.remove("is-entering");
+}
+
+export async function openRoom(id, { fromHash = false } = {}) {
+  const room = document.getElementById(`room-${id}`);
+  const door = document.querySelector(`[data-door="${CSS.escape(id)}"]`);
+  if (!room || !door || current) return;
+  current = { id, room, door, pushed: !fromHash };
+  if (!fromHash) history.pushState(null, "", `#door-${id}`);
+
+  const show = () => {
+    room.hidden = false;
+    backdrop().forEach((el) => (el.inert = true));
+    document.body.style.overflow = "hidden";
+  };
+  if (fromHash) show();
+  else {
+    if (!reducedMotion()) { door.classList.add("is-opening"); await wait(400); }
+    await transition(door.querySelector(".door-frame"), room, show);
+  }
+  room.querySelector(".room-title").focus();
+}
+
+export async function closeRoom({ fromHistory = false } = {}) {
+  if (!current) return;
+  const { room, door, pushed } = current;
+  current = null;
+  if (!fromHistory) {
+    // Pop our own history entry so Back doesn't reopen the room; wait for it, since the
+    // fragment navigation would otherwise steal focus from the door after we restore it.
+    if (pushed) await new Promise((r) => { addEventListener("popstate", r, { once: true }); history.back(); });
+    else history.replaceState(null, "", location.pathname + location.search);
+  }
+  await transition(room, door.querySelector(".door-frame"), () => {
+    room.hidden = true;
+    backdrop().forEach((el) => (el.inert = false));
+    document.body.style.overflow = "";
+    door.classList.remove("is-opening");
+  });
+  door.focus();
+}
+
+function initDoors() {
+  $("#doors").addEventListener("click", (ev) => {
+    const btn = ev.target.closest("[data-door]");
+    if (btn) openRoom(btn.dataset.door);
+  });
+  $("#rooms").addEventListener("click", (ev) => {
+    if (ev.target.closest(".room-back")) closeRoom();
+  });
+  document.addEventListener("keydown", (ev) => {
+    if (!current) return;
+    if (ev.key === "Escape") { ev.preventDefault(); closeRoom(); return; }
+    if (ev.key === "Tab") {
+      // Keep focus inside the open room.
+      const items = focusables(current.room);
+      const first = items[0], last = items[items.length - 1];
+      if (ev.shiftKey && (document.activeElement === first || !current.room.contains(document.activeElement))) { ev.preventDefault(); last.focus(); }
+      else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+    }
+  });
+  window.addEventListener("hashchange", () => {
+    const door = doorFromHash(location.hash, site.doors);
+    if (!door && current) closeRoom({ fromHistory: true });
+    else if (door && !current) openRoom(door.id, { fromHash: true });
+  });
+  const initial = doorFromHash(location.hash, site.doors);
+  if (initial) openRoom(initial.id, { fromHash: true });
+}
+
 function init() {
   renderContent();
   initTheme();
   initRoles();
+  initDoors();
 }
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
