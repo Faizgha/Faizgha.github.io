@@ -67,6 +67,13 @@ export function renderTimeline(t) {
     .join("");
 }
 
+// rects: [{ year, top }] in page order; line: viewport y the year must have crossed.
+export function activeYear(rects, line) {
+  let year = rects[0]?.year;
+  for (const r of rects) if (r.top <= line) year = r.year;
+  return year;
+}
+
 export function doorFromHash(hash, doors) {
   const m = /^#door-(.+)$/.exec(hash || "");
   return (m && doors.find((d) => d.id === m[1])) || null;

@@ -51,3 +51,10 @@ test("theme storage is safe", () => {
   assert.equal(L.readTheme({ getItem: () => "dark" }), "dark");
   assert.equal(L.readTheme({ getItem: () => null }), "light");
 });
+
+test("activeYear picks the last section whose top has passed the line", () => {
+  const rects = [{ year: 2026, top: -900 }, { year: 2025, top: 300 }, { year: 2024, top: 1200 }];
+  assert.equal(L.activeYear(rects, 400), 2025);
+  assert.equal(L.activeYear(rects, 200), 2026); // scrolled back up: 2025 below the line again
+  assert.equal(L.activeYear([{ year: 2026, top: 500 }, { year: 2025, top: 900 }], 400), 2026); // nothing passed yet
+});

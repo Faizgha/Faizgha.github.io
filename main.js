@@ -1,5 +1,5 @@
 import { site } from "./data.js";
-import { escapeHtml, renderDoor, renderRoom, renderTimeline, readTheme, writeTheme, doorFromHash } from "./lib.js";
+import { escapeHtml, renderDoor, renderRoom, renderTimeline, readTheme, writeTheme, doorFromHash, activeYear } from "./lib.js";
 
 const $ = (sel) => document.querySelector(sel);
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -151,20 +151,27 @@ function initDoors() {
 // ---------- Timeline pinned year + reveals ----------
 function initTimeline() {
   const el = $("#year-current");
-  el.textContent = site.timeline[0].year;
-  if (!("IntersectionObserver" in window)) return;
+  const sections = [...document.querySelectorAll(".year")];
+  let target = site.timeline[0].year; // the year we're showing or swapping to
+  el.textContent = target;
   const setYear = (y) => {
-    if (el.textContent === y) return;
+    if (y === target) return;
+    target = y;
     if (reducedMotion()) { el.textContent = y; return; }
     el.classList.add("is-swapping");
-    setTimeout(() => { el.textContent = y; el.classList.remove("is-swapping"); }, 200);
+    setTimeout(() => { el.textContent = target; el.classList.remove("is-swapping"); }, 200);
   };
-  // Fires for the year section crossing the middle band of the viewport.
-  const io = new IntersectionObserver(
-    (entries) => entries.forEach((en) => en.isIntersecting && setYear(en.target.dataset.year)),
-    { rootMargin: "-45% 0px -45% 0px" }
-  );
-  document.querySelectorAll(".year").forEach((y) => io.observe(y));
+  // Recompute from current positions on each scroll, so direction and speed can't leave it stale.
+  let queued = false;
+  addEventListener("scroll", () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      const rects = sections.map((s) => ({ year: +s.dataset.year, top: s.getBoundingClientRect().top }));
+      setYear(activeYear(rects, innerHeight / 2));
+    });
+  }, { passive: true });
 }
 
 function initReveal() {
