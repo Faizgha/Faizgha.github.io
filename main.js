@@ -83,10 +83,11 @@ export async function openRoom(id, { fromHash = false } = {}) {
   const room = document.getElementById(`room-${id}`);
   const door = document.querySelector(`[data-door="${CSS.escape(id)}"]`);
   if (!room || !door || current) return;
-  current = { id, room, door, pushed: !fromHash };
+  const me = (current = { id, room, door, pushed: !fromHash });
   if (!fromHash) history.pushState(null, "", `#door-${id}`);
 
   const show = () => {
+    if (current !== me) return; // closed (Esc/Back) during the opening animation
     room.hidden = false;
     backdrop().forEach((el) => (el.inert = true));
     document.body.style.overflow = "hidden";
@@ -96,7 +97,7 @@ export async function openRoom(id, { fromHash = false } = {}) {
     if (!reducedMotion()) { door.classList.add("is-opening"); await wait(400); }
     await transition(door.querySelector(".door-frame"), room, show);
   }
-  room.querySelector(".room-title").focus();
+  if (current === me) room.querySelector(".room-title").focus();
 }
 
 export async function closeRoom({ fromHistory = false } = {}) {
