@@ -63,4 +63,4 @@ When a door's `projects` list is empty, its room shows a "Coming soon" card.
 3. On GitHub, open **Settings → Pages**. Under "Build and deployment", choose **Deploy from a branch**, then select `main` and `/ (root)`.
 4. Wait a minute. The site will be live at `https://<your-username>.github.io`.
 
-Optional: add `.superpowers/` and `docs/` to `.gitignore` before pushing if you don't want the design notes public. `.superpowers/` is already ignored.
+Everything in the repo becomes public, including `docs/` (design notes) and `tests/`. `npm test` fails if a phone number, NRIC, matric number or any email other than yours appears in any file, so run it before every push.
