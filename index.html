@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ahmad Faiz · Software Engineering Student</title>
+  <meta name="description" content="Portfolio of Ahmad Faiz, Software Engineering student at Universiti Malaysia Sabah, looking for an internship from 22 Feb 2027.">
+  <script>
+    // Set theme before first paint to avoid a flash.
+    try { if (localStorage.getItem("theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#work">Skip to work</a>
+
+  <header class="nav">
+    <a class="monogram" href="#about" aria-label="Ahmad Faiz, home">AF.</a>
+    <nav aria-label="Sections">
+      <a href="#about">About</a>
+      <a href="#work">Work</a>
+      <a href="#journey">Journey</a>
+    </nav>
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle dark mode">
+      <span aria-hidden="true">◑</span>
+    </button>
+  </header>
+
+  <main id="page">
+    <section id="about" class="hero">
+      <div class="hero-text">
+        <p class="hello">Hello, I'm</p>
+        <h1 class="hero-name" id="name"></h1>
+        <p class="tagline" id="tagline"></p>
+        <p class="role-line">I am a <span id="role" class="role" aria-live="polite"></span></p>
+        <p class="hero-meta">Software Engineering student at Universiti Malaysia Sabah · Yayasan Telekom Malaysia scholar</p>
+        <a class="btn" id="hero-email" href="#">Email me</a>
+      </div>
+      <figure class="photo" id="photo" aria-label="Portrait"></figure>
+    </section>
+
+    <section id="work" class="section reveal">
+      <p class="eyebrow">What I do</p>
+      <h2 class="section-title">Behind the doors</h2>
+      <p class="section-lead">Each door opens onto one thing I work on. Pick one.</p>
+      <ul id="doors" class="doors"></ul>
+    </section>
+
+    <section id="journey" class="section reveal">
+      <p class="eyebrow">Journey</p>
+      <h2 class="section-title">Let's go back in time</h2>
+      <div class="journey">
+        <div class="year-sticky" aria-hidden="true"><span id="year-current"></span></div>
+        <div id="timeline" class="timeline"></div>
+      </div>
+    </section>
+
+    <section id="contact" class="section contact reveal">
+      <p class="eyebrow">Internship</p>
+      <h2 class="contact-title">Looking for an intern?<br><em>Let's talk.</em></h2>
+      <p class="availability" id="availability"></p>
+      <a class="btn" id="contact-email" href="#">Email me</a>
+      <p class="email-plain" id="email-plain"></p>
+    </section>
+  </main>
+
+  <div id="rooms"></div>
+
+  <footer class="footer"><span id="footer-text"></span></footer>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
