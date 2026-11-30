@@ -44,9 +44,10 @@ function initRoles() {
   const el = $("#role");
   let i = 0;
   el.textContent = site.roles[0];
+  $("#roles-sr").textContent = `I am a ${site.roles.join(", ")}.`; // read once instead of on every swap
   setInterval(() => {
+    if (reducedMotion()) return; // auto-changing text counts as motion; keep the first role
     i = (i + 1) % site.roles.length;
-    if (reducedMotion()) { el.textContent = site.roles[i]; return; }
     el.classList.add("is-swapping");
     setTimeout(() => { el.textContent = site.roles[i]; el.classList.remove("is-swapping"); }, 250);
   }, 2500);
