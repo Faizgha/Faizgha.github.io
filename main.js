@@ -41,16 +41,23 @@ function initTheme() {
 }
 
 function initRoles() {
-  const el = $("#role");
+  const card = $("#role"), page = card.querySelector(".role-page"), text = $("#role-text");
   let i = 0;
-  el.textContent = site.roles[0];
+  text.textContent = site.roles[0];
   $("#roles-sr").textContent = `I am a ${site.roles.join(", ")}.`; // read once instead of on every swap
-  setInterval(() => {
-    if (reducedMotion()) return; // auto-changing text counts as motion; keep the first role
+
+  const next = () => {
     i = (i + 1) % site.roles.length;
-    el.classList.add("is-swapping");
-    setTimeout(() => { el.textContent = site.roles[i]; el.classList.remove("is-swapping"); }, 250);
-  }, 2500);
+    if (reducedMotion()) { text.textContent = site.roles[i]; return; }
+    page.classList.remove("is-flipping");
+    void page.offsetWidth; // restart the animation on rapid clicks
+    page.classList.add("is-flipping");
+    setTimeout(() => { text.textContent = site.roles[i]; }, 250); // swap while the page is edge-on
+  };
+  // Flips on its own until the visitor takes over with a click/tap.
+  const auto = reducedMotion() ? null : setInterval(next, 3000);
+  card.addEventListener("click", () => { clearInterval(auto); next(); });
+  page.addEventListener("animationend", () => page.classList.remove("is-flipping"));
 }
 
 // ---------- Doors → rooms ----------
