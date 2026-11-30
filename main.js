@@ -146,11 +146,44 @@ function initDoors() {
   if (initial) openRoom(initial.id, { fromHash: true });
 }
 
+// ---------- Timeline pinned year + reveals ----------
+function initTimeline() {
+  const el = $("#year-current");
+  el.textContent = site.timeline[0].year;
+  if (!("IntersectionObserver" in window)) return;
+  const setYear = (y) => {
+    if (el.textContent === y) return;
+    if (reducedMotion()) { el.textContent = y; return; }
+    el.classList.add("is-swapping");
+    setTimeout(() => { el.textContent = y; el.classList.remove("is-swapping"); }, 200);
+  };
+  // Fires for the year section crossing the middle band of the viewport.
+  const io = new IntersectionObserver(
+    (entries) => entries.forEach((en) => en.isIntersecting && setYear(en.target.dataset.year)),
+    { rootMargin: "-45% 0px -45% 0px" }
+  );
+  document.querySelectorAll(".year").forEach((y) => io.observe(y));
+}
+
+function initReveal() {
+  if (!("IntersectionObserver" in window)) return; // sections simply stay visible
+  document.documentElement.classList.add("js");
+  const io = new IntersectionObserver(
+    (entries) => entries.forEach((en) => {
+      if (en.isIntersecting) { en.target.classList.add("is-revealed"); io.unobserve(en.target); }
+    }),
+    { threshold: 0.15 }
+  );
+  document.querySelectorAll(".reveal").forEach((s) => io.observe(s));
+}
+
 function init() {
   renderContent();
   initTheme();
   initRoles();
   initDoors();
+  initTimeline();
+  initReveal();
 }
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
