@@ -27,6 +27,22 @@ test("empty projects room shows one Coming soon", () => {
   assert.equal((h.match(/card--soon/g) || []).length, 1);
 });
 
+test("room shows a photo only when the door has an image, with the door name as alt", () => {
+  const d = { ...site.doors[0], image: "assets/x.jpg" };
+  const h = L.renderRoom(d);
+  assert.match(h, /<img class="room-photo" src="assets\/x\.jpg" alt="Software Testing"/);
+  assert.doesNotMatch(L.renderRoom({ ...site.doors[0], image: undefined }), /room-photo/);
+});
+
+test("room shows a highlights gallery only when the door has gallery images", () => {
+  const d = { ...site.doors[0], gallery: [{ src: "a.jpg", alt: "A <b>" }, { src: "b.jpg", alt: "B" }] };
+  const h = L.renderRoom(d);
+  assert.equal((h.match(/class="gallery-photo"/g) || []).length, 2);
+  assert.match(h, /Highlights/);
+  assert.ok(h.includes('alt="A &lt;b&gt;"')); // escaped
+  assert.doesNotMatch(L.renderRoom(site.doors[0]), /Highlights/);
+});
+
 test("achievements room shows no Coming soon", () => {
   assert.doesNotMatch(L.renderRoom(site.doors[3]), /card--soon/);
 });

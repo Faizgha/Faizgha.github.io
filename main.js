@@ -16,6 +16,7 @@ function renderContent() {
   $("#hero-email").href = mail;
   $("#contact-email").href = mail;
   $("#email-plain").textContent = site.email;
+  document.querySelectorAll(".js-linkedin").forEach((a) => (a.href = site.linkedin));
   $("#availability").textContent = `Available for industrial training · ${site.availability.from} – ${site.availability.to}`;
   $("#footer-text").textContent = `© ${new Date().getFullYear()} ${site.fullName}`;
 

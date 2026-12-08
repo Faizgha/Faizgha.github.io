@@ -31,6 +31,13 @@ export function renderDoor(d) {
   </li>`;
 }
 
+const gallery = (g) =>
+  g && g.length
+    ? `<h3 class="gallery-title">Highlights</h3><div class="gallery">${g
+        .map((p) => `<img class="gallery-photo" src="${e(p.src)}" alt="${e(p.alt)}"${p.pos ? ` style="object-position:${e(p.pos)}"` : ""} loading="lazy">`)
+        .join("")}</div>`
+    : "";
+
 export function renderRoom(d) {
   let body = "";
   if (d.kind === "projects") {
@@ -44,8 +51,10 @@ export function renderRoom(d) {
       <button class="room-back" type="button">← Back to the doors</button>
       <h2 class="room-title" id="room-${e(d.id)}-title" tabindex="-1">${e(d.name)}</h2>
       <p class="room-intro">${e(d.intro)}</p>
+      ${d.image ? `<img class="room-photo" src="${e(d.image)}" alt="${e(d.name)}" loading="lazy">` : ""}
       ${list(d.evidence, "evidence")}
       ${body}
+      ${gallery(d.gallery)}
     </div>
   </section>`;
 }

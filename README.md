@@ -47,8 +47,8 @@ When a door's `projects` list is empty, its room shows a "Coming soon" card.
 
 ## Set your photo
 
-1. Put the image at `assets/photo.jpg`. A portrait (4:5) works best.
-2. In `data.js`, set `photo: "assets/photo.jpg"`.
+1. Put the image at `assets/photo.png`. A portrait (4:5) works best.
+2. In `data.js`, set `photo: "assets/photo.png"`.
 
 ## Deploy to GitHub Pages
 
