@@ -58,6 +58,11 @@ export const site = {
           role: "Final-year project",
         },
         {
+          title: "KampungLink",
+          description: "A website for a village community.",
+          role: "Group course project, UMS",
+        },
+        {
           title: "Solar Delivery Tracking Website",
           description: "A website for tracking goods deliveries made by a solar-powered vehicle, with the truck's location pin-pointed so you can see where it is.",
           tags: ["Web", "Solar", "Location tracking"],
@@ -76,7 +81,18 @@ export const site = {
         "Final Year Project: application development",
       ],
       kind: "projects",
-      projects: [],
+      projects: [
+        {
+          title: "Mobile Inventory Management System",
+          description: "A mobile app for managing inventory.",
+          role: "Group course project, UMS",
+        },
+        {
+          title: "IoT Home Alarm System",
+          description: "A home alarm system built on IoT.",
+          role: "Group course project, UMS",
+        },
+      ],
     },
     {
       id: "leadership",
